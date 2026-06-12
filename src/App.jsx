@@ -340,29 +340,38 @@ function TaskInput({ onAdd }) {
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map(
-          (result) =>
-            result[0]?.transcript || ""
-        )
-        .join(" ")
-        .trim();
+    recognition.onstart = () => {
+  console.log("started");
+};
 
-      if (transcript) {
-        setValue(transcript);
-      }
-    };
+recognition.onresult = (event) => {
+  console.log("RESULT EVENT", event);
 
-    recognition.onend = () => {
-      setListening(false);
-      recognitionRef.current = null;
-    };
+  const transcript =
+    event.results[0][0].transcript;
 
-    recognition.onerror = () => {
-      setListening(false);
-      recognitionRef.current = null;
-    };
+  console.log("TRANSCRIPT:", transcript);
+
+  setValue(transcript);
+};
+
+recognition.onend = () => {
+  console.log("ended");
+
+  setListening(false);
+  recognitionRef.current = null;
+};
+
+recognition.onerror = (event) => {
+  console.log("speech error:", event.error);
+
+  alert("speech error: " + event.error);
+
+  setListening(false);
+  recognitionRef.current = null;
+};
+
+  
 
     recognitionRef.current = recognition;
     setListening(true);
@@ -559,7 +568,7 @@ function TaskCard({
               onImportant(task.id)
             }
           >
-            important
+            focus
           </button>
 
           <button
